@@ -90,6 +90,31 @@ Copy this template for a new entry:
 
 ## Fixed
 
+### Mooring coil tooltip shows the wrong controls
+
+- **Reported:** 2026-10-10 ([#14](https://github.com/foxyv/dizzy_sailwind_fixes/issues/14))
+- **Fixed:** 2026-12-09 (0.3.11)
+- **Area:** UI / sailing
+- **Steps:** Look at the coil of a tied line on the boat.
+- **Expected:** The pick-up key is labelled "change length" and the activate key "untie".
+- **Actual:** Only the activate key shows, labelled "change length", but with `RightClickBoatMooringCastOff` on it casts off.
+- **Notes:** Fixed in 0.3.11 with a `LookUI.ShowLookText` postfix; confirmed in game. The dock knot's tooltip is correct and unchanged.
+
+### Right-click cast-off stops working after loading a save
+
+- **Reported:** 2026-12-09
+- **Fixed:** 2026-12-09 (0.3.11)
+- **Source:** Vanilla save/load; MooringLineFix (DogEggz) is meant to cover it but logged no re-ties in `dizzy-test-pack`.
+- **Area:** save and load / sailing
+- **Steps:** Tie a dock line, save, load. Right-click the coil on the boat.
+- **Expected:** The line is cast off.
+- **Actual:** Nothing happens. The line still looks tied.
+- **Cause on load:** `SaveableObject.Load` puts a tied line's dock end back at its cleat under `Refs.shiftingWorld` but never calls `MoorTo`, so `mooredToSpring` is null and `IsMoored()` is false. `MooringRopeLengthAdjuster.Update` then keeps the coil collider off, so the right-click never reaches our patch.
+- **Notes:** Added `RetieLoadedDockLines` in 0.3.7: re-ties each loaded line to the free cleat within 1 m, retrying for 60 s, and logs the result. The right-click cast-off now logs every click on a coil. Confirmed in game.
+- **Second cause (0.3.8):** The 0.3.7 log showed the line was already re-tied after loading and the cast-off ran, but the line stayed stuck. The cast-off called `rope.OnDrop()` after `Unmoor()`. `Unmoor` re-enables the cleat collider, and `OnDrop` throws the line to the nearest cleat closer than the boat, which is the one the knot sits on, so the trigger re-ties it at once. 0.3.8 sends the line home with `ThrowRopeSequenceLocal(initialPos)` instead and logs `moored`/`atBoat` 1.5 s later.
+- **Root cause (game update, 2026-12-08):** Raw Lion changed `PickupableBoatMooringRope.OnDrop`. It used to always send the line home (`ThrowRopeSequenceLocal(initialPos)`). It now throws a dropped line onto the nearest cleat within 10 m that is closer than the boat (within 1 m if `justUnmoored`, set in `OnPickup`). Our cast-off relied on the old `OnDrop`. 0.3.8 calls `ThrowRopeSequenceLocal` itself, which is the old behavior, and patches neither `OnDrop` nor `OnPickup`, so the new drop-to-cleat behavior for a held line is untouched. `DockMooringSnapPatch` is unaffected: `ThrowRope` sets `throwing` before its `OnDrop` call, so the new code returns early.
+- **Stall gap (0.3.9):** `ThrowRopeSequenceLocal` adds `Time.deltaTime` to its timer and stops at 0.8 s, so one long frame can leave the line floating partway home (0.3.8 log: `moored=False atBoat=False`). 1.5 s after a cast-off, if the line is not tied, held, mid-throw or home, 0.3.9 calls `ResetRopePos()` and logs it.
+
 ### Big carried items (stove, drying rack, smoking rack) vanish below deck on the large dhow
 
 - **Reported:** 2026-10-25
