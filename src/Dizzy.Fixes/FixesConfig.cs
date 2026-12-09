@@ -42,6 +42,7 @@ namespace Dizzy.Fixes
         internal static ConfigEntry<bool> KeepMissionListPage;
         internal static ConfigEntry<bool> KeepHouseItemsWhenAway;
         internal static ConfigEntry<bool> KeepHotbarItemsWhenAway;
+        internal static ConfigEntry<bool> RetieLoadedDockLines;
         internal static ConfigEntry<bool> DelayBoatCacheSpawn;
 
         internal static void Bind(ConfigFile config)
@@ -123,6 +124,12 @@ namespace Dizzy.Fixes
                 "RightClickBoatMooringCastOff",
                 true,
                 "Right-click the boat end of a tied mooring line to cast off. Plays the same pickup sound as unmooring the dock knot. Vanilla right-click picks up the coil (same as left-click) to pay the line in or out; left-click still does that.");
+
+            RetieLoadedDockLines = config.Bind(
+                "Fixes",
+                "RetieLoadedDockLines",
+                true,
+                "Re-tie dock lines that were tied when you saved. Vanilla puts the line back on its cleat after loading but leaves it untied, so it holds nothing and right-click cast-off on the coil stops working.");
 
             HideInventoryOnNeedsWarning = config.Bind(
                 "Fixes",
