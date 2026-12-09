@@ -17,6 +17,15 @@ Copy this template for a new entry:
 
 ## Open
 
+### Mooring coil tooltip shows the wrong controls
+
+- **Reported:** 2026-10-10 ([#14](https://github.com/foxyv/dizzy_sailwind_fixes/issues/14))
+- **Area:** UI / sailing
+- **Steps:** Look at the coil of a tied line on the boat.
+- **Expected:** The pick-up key is labelled "change length" and the activate key "untie".
+- **Actual:** Only the activate key shows, labelled "change length", but with `RightClickBoatMooringCastOff` on it casts off.
+- **Notes:** Fixed in 0.3.11 with a `LookUI.ShowLookText` postfix; confirmed in game; move to Fixed when released. The dock knot's tooltip is correct and unchanged.
+
 ### Right-click cast-off stops working after loading a save
 
 - **Reported:** 2026-12-09

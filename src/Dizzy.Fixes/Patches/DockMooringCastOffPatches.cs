@@ -119,4 +119,34 @@ namespace Dizzy.Fixes
             return !BoatMooringCastOff.TryCastOff(__instance);
         }
     }
+
+    // Vanilla shows only the Activate key on the boat coil, labelled
+    // "change length". With cast-off on, that key unties, and the PickUp
+    // key is the one that changes length (issue #14).
+    [HarmonyPatch(typeof(LookUI), nameof(LookUI.ShowLookText))]
+    internal static class BoatMooringCastOffTooltipPatch
+    {
+        private static readonly AccessTools.FieldRef<LookUI, TextMesh> ControlsText =
+            AccessTools.FieldRefAccess<LookUI, TextMesh>("controlsText");
+
+        private static readonly MethodInfo ShowLicon = AccessTools.Method(typeof(LookUI), "ShowLicon");
+
+        private static void Postfix(LookUI __instance, GoPointerButton button)
+        {
+            if (!BoatMooringCastOff.Enabled() || ShowLicon == null)
+                return;
+            MooringRopeLengthAdjuster coil = button as MooringRopeLengthAdjuster;
+            if (coil == null || coil.mooringRope == null || !coil.mooringRope.IsMoored())
+                return;
+
+            TextMesh controls = ControlsText(__instance);
+            // Only rewrite the vanilla coil prompt; leave it alone when the
+            // controls text is off or something else wrote it.
+            if (controls == null || controls.text != "\nchange length")
+                return;
+
+            ShowLicon.Invoke(__instance, null);
+            controls.text = "change length\nuntie";
+        }
+    }
 }
